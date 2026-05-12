@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz - Current Affairs 2025</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .quiz-container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); width: 95%; max-width: 650px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        #timer { font-size: 1.2rem; font-weight: bold; color: #d9534f; background: #ffe6e6; padding: 5px 15px; border-radius: 20px; }
+        .question { font-size: 1.25rem; font-weight: 600; color: #2c3e50; margin-bottom: 20px; line-height: 1.5; text-align: left; }
+        .options { display: grid; gap: 12px; }
+        .option-btn { background: #f8f9fa; border: 2px solid #dee2e6; padding: 15px; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 1rem; text-align: left; color: #333; outline: none; }
+        
+        /* রঙ পরিবর্তন */
+        .correct { background-color: #2ecc71 !important; color: white !important; border-color: #27ae60 !important; }
+        .wrong { background-color: #e74c3c !important; color: white !important; border-color: #c0392b !important; }
+        .disabled { pointer-events: none; }
+
+        .footer { margin-top: 20px; display: flex; justify-content: flex-end; }
+        #next-btn { background: #3498db; color: white; border: none; padding: 10px 25px; border-radius: 8px; cursor: pointer; font-size: 1rem; display: none; }
+        .hidden { display: none; }
+        #result-box { text-align: center; }
+        .score-text { font-size: 2rem; font-weight: bold; margin: 20px 0; color: #34495e; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-box">
+    <div class="header">
+        <div id="q-count">প্রশ্ন: 1 / 50</div>
+        <div id="timer">সময়: 03:00</div>
+    </div>
+    
+    <div id="question-container">
+        <div class="question" id="question-text">Loading...</div>
+        <div class="options" id="option-container"></div>
+    </div>
+
+    <div class="footer">
+        <button id="next-btn" onclick="nextQuestion()">পরবর্তী প্রশ্ন</button>
+    </div>
+</div>
+
+<div class="quiz-container hidden" id="result-box">
+    <h2>কুইজ সম্পন্ন হয়েছে!</h2>
+    <div class="score-text"><span id="final-score">0</span> / 50</div>
+    <button style="padding: 10px 20px; cursor:pointer;" onclick="location.reload()">আবার চেষ্টা করুন</button>
+</div>
+
+<script>
+    const quizData = [
+        { q: "১) ভারতে স্থাপিত পুনর্নবীকরণযোগ্য শক্তি উৎপাদন ক্ষমতা ২০১৪-১৫ সালে মাথাপিছু ৬৪.০৪ ওয়াট থেকে বেড়ে ২০২৪-২৫ সালে মাথাপিছু কত হয়েছে?", o: ["৮৫.২১ ওয়াট", "১৫৬.৩১ ওয়াট", "৯৮.৬৩ ওয়াট", "১১০.৩৬ ওয়াট"], a: 1 },
+        { q: "২) ২০২৫ সালের মে মাসে ভারতের রাষ্ট্রপতি কর্তৃক প্রদত্ত জাতীয় ফ্লোরেন্স নাইটিংগেল পুরস্কার কাদের দেওয়া হয়?", o: ["ডাক্তারদের", "শিক্ষা প্রতিষ্ঠানগুলিকে", "পেশাদার নার্সদের", "পেশাদার শিক্ষকদের"], a: 2 },
+        { q: "৩) জাতিসংঘের ঘোষণা অনুযায়ী, ১২ এপ্রিল ২০২৫ তারিখে কোন আন্তর্জাতিক দিবস প্রথমবারের মতো পালিত হয়?", o: ["ইন্টারন্যাশন্যাল ডে অফ প্ল্যান্ট হেলথ", "ইন্টারন্যাশন্যাল ডে অফ ক্লিন এনার্জি", "ইন্টারন্যাশন্যাল ডে অফ হিউম্যান স্পেস ফ্লাইট", "ইন্টারন্যাশন্যাল ডে ফর ডায়লগ বিটুইন সিভিলাইজেশনস"], a: 2 },
+        { q: "৪) ২০২৫ সালে কোন দল, লরিয়াস ওয়ার্ল্ড টিম অফ দ্য ইয়ার জিতেছিল?", o: ["বার্সেলোনা", "লস এঞ্জেলস লেকার্স", "স্পেন অলিম্পিক ফুটবল টিম", "রিয়াল মাদ্রিদ"], a: 3 },
+        { q: "৫) স্বাস্থ্য বিভাগে ২০২৫ সালের জানুয়ারিতে কোন সংস্থা ২০২৫ জায়েদ সাসটেইনেবিলিটি পুরস্কার পেয়েছে?", o: ["PATH", "লাস্ট মাইল হেলথ", "ডক্টরস উইদাউট বর্ডারস", "পেরিউইঙ্কল টেকনোলজিস"], a: 3 },
+        { q: "৬) রাগবি লিগের কোন কিংবদন্তি খেলোয়াড় প্রথম নাইটহুড উপাধি লাভ করেন?", o: ["কেভিন সিনফিল্ড", "বিলি বোস্টন", "মার্টিন অফিয়াহ", "এলেরি হ্যানলি"], a: 1 },
+        { q: "৭) ২০২৫ সালে প্রধানমন্ত্রী কোন শহরে ন্যাশনাল রেফারেল সেন্টার ফর ওয়াইল্ডলাইফের ভিত্তিপ্রস্তর স্থাপন করেছিলেন?", o: ["আহমেদাবাদ", "জুনাগড়", "পুনে", "ভদোদরা"], a: 1 },
+        { q: "৮) ভিডিওর মাধ্যমে ক্রীড়া প্রতিভা শনাক্ত করার জন্য 2025 সালের জুন মাসে কোন অ্যাপটি ঘোষণা করা হয়েছিল?", o: ["স্পোর্টস ট্যালেন্ট সার্চ অ্যাপ", "খেলো ইন্ডিয়া অ্যাপ", "SAI কানেক্ট অ্যাপ", "TOPS ট্যালেন্ট অ্যাপ"], a: 3 },
+        { q: "৯) রিজার্ভ ব্যাঙ্কের প্রকল্প অর্থায়নের শিথিল নিয়মটি কবে থেকে কার্যকর হবে?", o: ["1 অক্টোবর 2025", "1 নভেম্বর 2025", "1 আগস্ট 2025", "1 সেপ্টেম্বর 2025"], a: 0 },
+        { q: "১০) MoSPI কোন প্রতিষ্ঠানের সঙ্গে ডেটা ইনোভেশন ল্যাব উদ্যোগের সমঝোতা স্মারক স্বাক্ষর করেছে?", o: ["NIT ওরাসঙ্গল", "IIIT-দিল্লি", "NIT দুর্গাপুর", "IIIT-হায়দ্রাবাদ"], a: 1 },
+        { q: "১১) 2025 সালের জুন মাসে কোন দেশে 51তম G7 শীর্ষ সম্মেলন অনুষ্ঠিত হয়েছিল?", o: ["ভারত", "জার্মানি", "আবু ধাবি", "加拿大 (কানাডা)"], a: 3 },
+        { q: "১২) 2025 সালে কোন ক্রিকেটারকে পদ্মশ্রী সম্মানে ভূষিত করা হয়েছিল?", o: ["রবিচন্দ্রন অশ্বিন", "বিরাট কোহলি", "যশপ্রীত বুমরাহ", "রোহিত শর্মা"], a: 0 },
+        { q: "১৩) লাদাখে আকাশ সমরাস্ত্র ব্যবস্থাপনার কোন উন্নত সংস্করণটি ব্যবহৃত হয়েছিল?", o: ["আকাশ অ্যাডভান্সড", "পিনাক", "ব্রহ্মোস", "আকাশ প্রাইম"], a: 3 },
+        { q: "১৪) RBI কোন পোর্টালের ব্যবহার বাধ্যতামূলক করেছিল?", o: ["VITARAN", "PRAVAAH", "SAKSHAM", "SEVA"], a: 1 },
+        { q: "১৫) বায়ু দূষণের বিরুদ্ধে লড়াইয়ের জন্য ক্লাউড-সিডিং ট্রায়াল অনুমোদন করেছে কোন শহর?", o: ["দিল্লি", "কর্ণাটক", "পাঞ্জাব", "পশ্চিমবঙ্গ"], a: 0 },
+        { q: "১৬) RIMES এর পূর্ণরূপ কী?", o: ["Regional Integrated Multi-Hazard Early Warning System", "Research Initiative for Mitigating Environmental Shocks", "Regional Institute for Meteorological and Environmental Studies", "Risk Information and Monitoring of Emergency Situations"], a: 0 },
+        { q: "১৭) শহরে স্থানীয় সংস্থার চেয়ারপারসনদের সর্বপ্রথম জাতীয় সম্মেলন কোথায় হয়েছিল?", o: ["নয়ডা", "আহমেদাবাদ", "গুরুগ্রাম", "চণ্ডীগড়"], a: 2 },
+        { q: "১৮) ইন্টারন্যাশন্যাল বিগ ক্যাট অ্যালায়েন্স (IBCA) এর প্রথম সম্মেলন কোথায় হয়েছিল?", o: ["নতুন দিল্লি", "ভোপাল", "পুনে", "পানাজি"], a: 0 },
+        { q: "১৯) 2024 সালের দুর্নীতি ধারণা সূচকে (CPI), ভারতের স্কোর কত ছিল?", o: ["36", "41", "38", "43"], a: 2 },
+        { q: "২০) 'To the Seventh Generation' বইটির লেখক কে?", o: ["ডঃ ভি আই মাথান", "ডঃ দেবী শেট্টি", "ডঃ অতুল গাওয়াণ্ডে", "অধ্যাপক রোমিলা থাপার"], a: 0 },
+        { q: "২১) প্রথম সূর্য VHF রাডার কবে হস্তান্তর করা হয়েছিল?", o: ["ফেব্রুয়ারি 2025", "এপ্রিল 2025", "জানুয়ারি 2025", "মার্চ 2025"], a: 3 },
+        { q: "২২) পুনর্নবীকরণযোগ্য শক্তির বৃদ্ধি কোন SDG লক্ষ্যমাত্রাকে সমর্থন করে?", o: ["SDG 13", "SDG 9", "SDG 12", "SDG 7"], a: 3 },
+        { q: "২৩) পাওয়ার ক্রিয়েটর অ্যাওয়ার্ডস 2025 এর আয়োজন করেছিল কোন সংস্থা?", o: ["স্পাইসজেট", "ইন্ডিগো", "ভিস্তারা", "এয়ার ইন্ডিয়া"], a: 3 },
+        { q: "২৪) গুজরাটে প্রথম SFI সদস্য হিসেবে সরপঞ্চ নির্বাচিত হন কে?", o: ["আয়ুষ খটকর", "আশীষ রাবারী", "মনিকা গুসাইন", "সত্যেশা লিউভা"], a: 3 },
+        { q: "২৫) উইমেন'স ফুটবল অ্যাওয়ার্ডসে 'গেম চেঞ্জার' পুরস্কার কে পান?", o: ["কেইরা ওয়ালশ", "অনিতা আসান্তে", "ভিভিয়ান আসেই", "বেথানি ইংল্যান্ড"], a: 1 },
+        { q: "২৬) 2025 অস্ট্রেলিয়ান ওপেন ফাইনালে ম্যাডিসন কীইস কাকে হারান?", o: ["আরিনা সাবালেঙ্কা", "নাওমি ওসাকা", "এলেনা রাইবাকিনা", "ওন্স জাবেউর"], a: 0 },
+        { q: "২৭) প্যারা-শ্যুটিংয়ের জন্য কোন প্রশিক্ষক দ্রোণাচার্য পুরস্কার পান?", o: ["দীপালি দেশপাণ্ডে", "সুভাষ রানা", "এস মুরলীধরন", "সন্দীপ সাংওয়ান"], a: 1 },
+        { q: "২৮) সংশোধিত GST কাঠামো গ্রহণের ঘোষণা করেছে কোন কোম্পানি?", o: ["কোটাক লাইফ", "সাহারা ইন্ডিয়া", "ICICI প্রুডেনশিয়াল", "HDFC লাইফ"], a: 3 },
+        { q: "২৯) টেকনোলজি ডেভেলপমেন্ট ফান্ড (TDF) কয়টি প্রকল্প চালু করেছে?", o: ["iDEX", "TDF", "ADITI", "DTIS"], a: 1 },
+        { q: "৩০) উদ্ধারকৃত শিশুদের কত শতাংশ শিশুশ্রমের খারাপ পর্যায়ে ছিল?", o: ["90%", "60%", "75%", "50%"], a: 0 },
+        { q: "৩১) তামিলনাড়ুর কোন পাখিরালয় রামসার সাইট হিসেবে মনোনীত হয়?", o: ["ওখলা", "মঞ্জিরা", "সক্কারাকোট্টাই", "কোল্লেরু"], a: 2 },
+        { q: "৩২) লরিয়াস স্পোর্টসম্যান অফ দ্য ইয়ার হওয়া ট্র্যাক-অ্যান্ড-ফিল্ড অ্যাথলিট কে?", o: ["নোভাক জকোভিচ", "মন্ডো ডুপ্লান্টিস", "ম্যাক্স ভার্স্টাপেন", "কার্লোস আলকারাজ"], a: 1 },
+        { q: "৩৩) ওড়িশার মুখ্যমন্ত্রী কোন সম্মেলনে দেশীয় খেলাধুলার কথা বলেন?", o: ["ভারত স্পোর্টস", "WAVES সামিট", "গ্লোবাল স্পোর্টস", "খেলো ইন্ডিয়া"], a: 1 },
+        { q: "৩৪) দোহা ডায়মন্ড লিগে 90.23 m রেকর্ড করেন কে?", o: ["শচীন যাদব", "শিবপাল সিং", "অন্নু রানী", "নীরজ চোপড়া"], a: 3 },
+        { q: "৩৫) 32তম বিশ্ব শিক্ষা শীর্ষ সম্মেলনের আয়োজক দেশ কোনটি?", o: ["যুক্তরাজ্য", "দক্ষিণ আফ্রিকা", "ভারত", "সংযুক্ত আরব আমিরশাহি"], a: 3 },
+        { q: "৩৬) ড্রোনের হুমকি মোকাবিলা করা অস্ত্রের নাম কী?", o: ["ভীমাস্ত্র", "শিবাস্ত্র", "ব্রহ্মাস্ত্র", "ভার্গবাস্ত্র"], a: 3 },
+        { q: "৩৭) 'ছাভা' (Chhaava) সিনেমার পরিচালক কে?", o: ["অনুরাগ কশ্যপ", "ফাহাদ ফাসিল", "পৃথ্বীরাজ সুকুমারন", "লক্ষ্মণ উতেকার"], a: 3 },
+        { q: "৩৮) পাণ্ডুলিপি সংরক্ষণের জন্য কোন মিশন চালু করা হয়?", o: ["কলা সম্পদ", "জ্ঞান ভারতম মিশন", "সরস্বতী আর্কাইভ", "গ্রন্থ সংরক্ষণ"], a: 1 },
+        { q: "৩৯) ওয়াটার ক্রেডিটের উপর ফোকাস করা বইটির নাম কী?", o: ["মেমোরিজ", "Trading Blue Gold", "সশক্ত ভারত", "গার্ডিয়ান অফ হেরিটেজ"], a: 1 },
+        { q: "৪০) বেঙ্গালুরুর কোন স্টেডিয়ামের কাছে পদপিষ্টের ঘটনা ঘটে?", o: ["এম. চিন্নাস্বামী স্টেডিয়াম", "রাজীব গান্ধী", "বারবাটি", "এম.এ. চিদম্বরম"], a: 0 },
+        { q: "৪১) অস্ট্রেলিয়ান ওপেনে মহিলাদের একক শিরোপা কে জিতেছেন?", o: ["কোকো গফ", "আরিয়ানা সাবালেঙ্কা", "ম্যাডিসন কীজ", "ইগা সোয়াটেক"], a: 2 },
+        { q: "৪২) NITI আয়োগের 10ম গভর্নিং কাউন্সিলের সভায় কে সভাপতিত্ব করেন?", o: ["অমিত শাহ", "রাজনাথ সিং", "নরেন্দ্র মোদী", "নির্মলা সীতারমণ"], a: 2 },
+        { q: "৪৩) গভীর সমুদ্র চুক্তি কার্যকর হতে কতটি দেশের অনুমোদন লাগবে?", o: ["60", "30", "45", "75"], a: 0 },
+        { q: "৪৪) স্মার্ট মস্কুইটো সার্ভিল্যান্স সিস্টেম চালু করে কোন রাজ্য?", o: ["গুজরাট", "অন্ধ্রপ্রদেশ", "পাঞ্জাব", "ঝাড়খণ্ড"], a: 1 },
+        { q: "৪৫) RBI-এর সংশোধিত পলিসি রেপো হার কত?", o: ["6.25%", "6.50%", "6.00%", "5.75%"], a: 2 },
+        { q: "৪৬) 2025 ফেব্রুয়ারিতে ভূমিকম্প পর্যবেক্ষণ কেন্দ্রের সংখ্যা কত?", o: ["98", "142", "118", "168"], a: 3 },
+        { q: "৪৭) কোন অঞ্চল বিশেষ মহিলা পুলিশ স্টেশন স্থাপনের পরিকল্পনা করেছে?", o: ["উত্তর প্রদেশ", "মুম্বাই", "পশ্চিমবঙ্গ", "দিল্লি"], a: 3 },
+        { q: "৪৮) কর্কট চিকিৎসার ন্যানো-ক্যাপ পদ্ধতি উদ্ভাবন করেছে কোন সংস্থা?", o: ["INST মোহালি", "INST চণ্ডীগড়", "INST দেরাদুন", "INST রায়বেরেলি"], a: 0 },
+        { q: "৪৯) কর্ণাটক সংশোধনী বিলে কোন প্রথার শাস্তির কথা বলা হয়েছে?", o: ["অপ্রাপ্তবয়স্কদের বাগদান", "শিশুদের অভিবাসন", "শিশু শ্রম", "দত্তক"], a: 0 },
+        { q: "৫০) প্রথম সার্টিফায়েড গ্রিন মিউনিসিপ্যাল বন্ড জারি করে কোন শহর?", o: ["চেন্নাই", "গাজিয়াবাদ", "ইন্দোর", "কোচি"], a: 1 }
+    ];
+
+    let currentIdx = 0, score = 0, timeLeft = 180, timerId;
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            let mins = Math.floor(timeLeft / 60), secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `সময়: ${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) endQuiz();
+            timeLeft--;
+        }, 1000);
+    }
+
+    function showQuestion() {
+        const data = quizData[currentIdx];
+        document.getElementById('question-text').innerText = data.q;
+        document.getElementById('q-count').innerText = `প্রশ্ন: ${currentIdx + 1} / ${quizData.length}`;
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const container = document.getElementById('option-container');
+        container.innerHTML = '';
+        data.o.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.classList.add('option-btn');
+            btn.onclick = () => checkAnswer(btn, i);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(btn, selected) {
+        const correctIdx = quizData[currentIdx].a;
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        allBtns.forEach(b => b.classList.add('disabled'));
+
+        if (selected === correctIdx) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correctIdx].classList.add('correct');
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < quizData.length) showQuestion();
+        else endQuiz();
+    }
+
+    function endQuiz() {
+        clearInterval(timerId);
+        document.getElementById('quiz-box').classList.add('hidden');
+        document.getElementById('result-box').classList.remove('hidden');
+        document.getElementById('final-score').innerText = score;
+    }
+
+    startTimer();
+    showQuestion();
+</script>
+
+</body>
+</html>
